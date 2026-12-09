@@ -3,6 +3,7 @@ package com.example.pedidos.ApiDesafio.service;
 import com.example.pedidos.ApiDesafio.dto.PedidoRequest;
 import com.example.pedidos.ApiDesafio.dto.PedidoResponse;
 import com.example.pedidos.ApiDesafio.exception.PedidoNaoEncontradoException;
+import com.example.pedidos.ApiDesafio.exception.PedidoDuplicadoException;
 import com.example.pedidos.ApiDesafio.model.Pedido;
 import com.example.pedidos.ApiDesafio.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class PedidoService {
     }
 
     public PedidoResponse criar(PedidoRequest request) {
+        validarDuplicata(request);
         Pedido pedido = new Pedido();
         pedido.setCliente(request.cliente());
         pedido.setProduto(request.produto());
@@ -55,5 +57,12 @@ public class PedidoService {
             throw new PedidoNaoEncontradoException(id);
         }
         repository.deleteById(id);
+    }
+
+    private void validarDuplicata(PedidoRequest request) {
+        repository.findByClienteAndProduto(request.cliente(), request.produto())
+                .ifPresent(p -> {
+                    throw new PedidoDuplicadoException(request.cliente(), request.produto());
+                });
     }
 }

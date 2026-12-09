@@ -1,6 +1,7 @@
 package com.example.pedidos.ApiDesafio.exception;
 
 import com.example.pedidos.ApiDesafio.dto.ErroResponse;
+import com.example.pedidos.ApiDesafio.exception.PedidoDuplicadoException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PedidoNaoEncontradoException.class)
     public ResponseEntity<ErroResponse> tratarPedidoNaoEncontrado(PedidoNaoEncontradoException ex) {
         return resposta(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    // 409 - pedido duplicado
+    @ExceptionHandler(PedidoDuplicadoException.class)
+    public ResponseEntity<ErroResponse> tratarPedidoDuplicado(PedidoDuplicadoException ex) {
+        return resposta(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     // 404 - rota que nao existe (ex: /produtos)
